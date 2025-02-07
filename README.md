@@ -93,6 +93,3 @@ colcon test --packages-select local_planning
 
 This project is licensed under the **Apache 2.0 License** - see the [LICENSE](LICENSE) file for details.
 
---- 
-
-The changes reflect the updated message type for the `/lane_info` topic (`LaneInfo` instead of `Bool`) and the use of `Int8` for the behavior decision topic. Additionally, runtime parameters have been clarified for path adjustments and overtaking maneuvers.
