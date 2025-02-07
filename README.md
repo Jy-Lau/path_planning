@@ -1,7 +1,3 @@
-Here is the updated `README.md` based on the changes in the code:
-
----
-
 # Local Planning
 ROS2 Local Planning package for Autonomous Vehicle Navigation by Team Blaze.
 
