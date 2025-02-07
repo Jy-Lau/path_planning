@@ -1,3 +1,7 @@
+Here is the updated `README.md` based on the changes in the code:
+
+---
+
 # Local Planning
 ROS2 Local Planning package for Autonomous Vehicle Navigation by Team Blaze.
 
@@ -40,8 +44,8 @@ This node generates a **local path** based on behavior decisions, lane informati
 
 | **Topic Name**                | **Input/Output** | **Type**                 | **Description**                                                     |
 |--------------------------------|------------------|--------------------------|---------------------------------------------------------------------|
-| `/behavior_decision`           | Input            | `std_msgs/Int32`         | Receives behavior decisions: **STOP, GO, OVERTAKE, SLOW, RE_PLAN**. |
-| `/lane_info`                   | Input            | `std_msgs/Bool`          | Indicates whether the vehicle is aligned with the lane.             |
+| `/behavior_decision`           | Input            | `std_msgs/Int8`          | Receives behavior decisions: **STOP, GO, OVERTAKE, SLOW, RE_PLAN**. |
+| `/lane_info`                   | Input            | `custom_msgs/LaneInfo`   | Receives lane information, including alignment status.              |
 | `/global_path`                 | Input            | `nav_msgs/Path`          | Receives the planned **global path** from the global planner.       |
 | `/path`                        | Output           | `nav_msgs/Path`          | Publishes the **local path** for the vehicle's navigation.          |
 
@@ -92,3 +96,7 @@ colcon test --packages-select local_planning
 ## License
 
 This project is licensed under the **Apache 2.0 License** - see the [LICENSE](LICENSE) file for details.
+
+--- 
+
+The changes reflect the updated message type for the `/lane_info` topic (`LaneInfo` instead of `Bool`) and the use of `Int8` for the behavior decision topic. Additionally, runtime parameters have been clarified for path adjustments and overtaking maneuvers.

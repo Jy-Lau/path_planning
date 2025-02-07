@@ -1,8 +1,9 @@
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import Int32, Bool  # Use Int32 for behavior decisions
+from std_msgs.msg import Int8  # Use Int8 for behavior decisions
 from nav_msgs.msg import Path
 from geometry_msgs.msg import PoseStamped
+from custom_msgs.msg import LaneInfo  # Updated LaneInfo message type
 
 # Constants to represent behavior decisions
 STOP = 0
@@ -17,14 +18,15 @@ class LocalPlanner(Node):
 
         # Subscriptions
         self.subscription_behavior = self.create_subscription(
-            Int32, '/behavior_decision', self.behavior_callback, 10)
+            Int8, '/behavior_decision', self.behavior_callback, 10)  # Updated to Int8
         self.subscription_lane_info = self.create_subscription(
-            Bool, '/lane_info', self.lane_info_callback, 10)
+            LaneInfo, '/lane_info', self.lane_info_callback, 10)  # Updated to LaneInfo
         self.subscription_global_path = self.create_subscription(
             Path, '/global_path', self.global_path_callback, 10)
 
         # Publisher
         self.publisher_path = self.create_publisher(Path, '/path', 10)
+        self.get_logger().info("Local Planner Node Started")
 
         # Internal state variables
         self.behavior_decision = GO
@@ -36,7 +38,7 @@ class LocalPlanner(Node):
         self.plan_path()
 
     def lane_info_callback(self, msg):
-        self.lane_info = msg.data  # True or False based on alignment with road line
+        self.lane_info = msg  # Updated to use LaneInfo message type
         self.plan_path()
 
     def global_path_callback(self, msg):
@@ -44,7 +46,7 @@ class LocalPlanner(Node):
         self.plan_path()
 
     def plan_path(self):
-        if not self.lane_info or not self.global_path:
+        if self.lane_info is None or self.global_path is None:
             return  # Ensure we have both lane info and global path
 
         path = Path()
@@ -79,7 +81,6 @@ class LocalPlanner(Node):
     def create_overtake_path(self, path):
         # New logic for overtaking maneuver (e.g., move to adjacent lane if possible)
         self.get_logger().info("Local Planner: Generating Overtake Path")
-        # Adjust the path for overtaking, such as shifting the vehicle to another lane
         for i, global_pose in enumerate(self.global_path.poses):
             waypoint = PoseStamped()
             waypoint.header = path.header
