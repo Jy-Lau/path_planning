@@ -3,7 +3,7 @@ from rclpy.node import Node
 from std_msgs.msg import Int8  # Use Int8 for behavior decisions
 from nav_msgs.msg import Path
 from geometry_msgs.msg import PoseStamped
-from custom_msgs.msg import LaneInfo  # Updated LaneInfo message type
+from custom_msg.msg import LaneInfo  # Updated LaneInfo message type
 
 # Constants to represent behavior decisions
 STOP = 0

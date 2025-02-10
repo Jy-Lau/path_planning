@@ -41,7 +41,7 @@ This node generates a **local path** based on behavior decisions, lane informati
 | **Topic Name**                | **Input/Output** | **Type**                 | **Description**                                                     |
 |--------------------------------|------------------|--------------------------|---------------------------------------------------------------------|
 | `/behavior_decision`           | Input            | `std_msgs/Int8`          | Receives behavior decisions: **STOP, GO, OVERTAKE, SLOW, RE_PLAN**. |
-| `/lane_info`                   | Input            | `custom_msgs/LaneInfo`   | Receives lane information, including alignment status.              |
+| `/lane_info`                   | Input            | `custom_msg/LaneInfo`   | Receives lane information, including alignment status.              |
 | `/global_path`                 | Input            | `nav_msgs/Path`          | Receives the planned **global path** from the global planner.       |
 | `/path`                        | Output           | `nav_msgs/Path`          | Publishes the **local path** for the vehicle's navigation.          |
 
