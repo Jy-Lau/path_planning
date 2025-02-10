@@ -1,9 +1,9 @@
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import Int8  # Use Int8 for behavior decisions
+from std_msgs.msg import Int8, Header
 from nav_msgs.msg import Path
-from geometry_msgs.msg import PoseStamped
-from custom_msg.msg import LaneInfo  # Updated LaneInfo message type
+from geometry_msgs.msg import PoseStamped, TwistStamped
+from custom_msg.msg import LaneInfo, TrajectoryPoint # Updated LaneInfo message type  # Import custom message
 
 # Constants to represent behavior decisions
 STOP = 0
@@ -25,7 +25,7 @@ class LocalPlanner(Node):
             Path, '/global_path', self.global_path_callback, 10)
 
         # Publisher
-        self.publisher_path = self.create_publisher(Path, '/path', 10)
+        self.publisher_trajectory = self.create_publisher(TrajectoryPoint, '/trajectory_point', 10)
         self.get_logger().info("Local Planner Node Started")
 
         # Internal state variables
@@ -35,68 +35,76 @@ class LocalPlanner(Node):
 
     def behavior_callback(self, msg):
         self.behavior_decision = msg.data
-        self.plan_path()
+        self.plan_trajectory()
 
     def lane_info_callback(self, msg):
         self.lane_info = msg  # Updated to use LaneInfo message type
-        self.plan_path()
+        self.plan_trajectory()
 
     def global_path_callback(self, msg):
         self.global_path = msg
-        self.plan_path()
+        self.plan_trajectory()
 
-    def plan_path(self):
+    def plan_trajectory(self):
         if self.lane_info is None or self.global_path is None:
             return  # Ensure we have both lane info and global path
 
-        path = Path()
-        path.header.stamp = self.get_clock().now().to_msg()
-        path.header.frame_id = "map"
-
+        trajectory = TrajectoryPoint()
+        trajectory.header = Header()
+        trajectory.header.stamp = self.get_clock().now().to_msg()
+        trajectory.header.frame_id = "map"
+        
         if self.behavior_decision == STOP:
-            self.get_logger().info("Local Planner: Stopping Path Generation")
-            self.publish_empty_path()  # Stop path generation
+            self.get_logger().info("Local Planner: Stopping Trajectory Generation")
+            self.publish_empty_trajectory()
         elif self.behavior_decision == OVERTAKE:
             self.get_logger().info("Local Planner: Overtaking Maneuver")
-            self.create_overtake_path(path)  # New path generation for overtaking
+            self.create_overtake_trajectory(trajectory)
         else:
-            self.get_logger().info("Local Planner: Generating Path with Lane Info and Global Path")
-            self.create_local_path(path)
+            self.get_logger().info("Local Planner: Generating Trajectory with Lane Info and Global Path")
+            self.create_local_trajectory(trajectory)
 
-        self.publisher_path.publish(path)
+        self.publisher_trajectory.publish(trajectory)
 
-    def create_local_path(self, path):
+    def create_local_trajectory(self, trajectory):
         for i, global_pose in enumerate(self.global_path.poses):
-            waypoint = PoseStamped()
-            waypoint.header = path.header
-            waypoint.pose = global_pose.pose
+            pose_stamped = PoseStamped()
+            pose_stamped.header = trajectory.header
+            pose_stamped.pose = global_pose.pose
+
+            twist_stamped = TwistStamped()
+            twist_stamped.header = trajectory.header
+            twist_stamped.twist.linear.x = 2.0  # Example velocity, adjust accordingly
 
             if not self.lane_info:  # If not aligned with the road
-                self.get_logger().info("Local Planner: Misaligned with road. Adjusting path...")
-                waypoint.pose.position.x += 0.5
-                waypoint.pose.position.y += 0.5
+                self.get_logger().info("Local Planner: Misaligned with road. Adjusting trajectory...")
+                pose_stamped.pose.position.x += 0.5
+                pose_stamped.pose.position.y += 0.5
 
-            path.poses.append(waypoint)
+            trajectory.poses.append(pose_stamped)
+            trajectory.velocities.append(twist_stamped)
 
-    def create_overtake_path(self, path):
-        # New logic for overtaking maneuver (e.g., move to adjacent lane if possible)
-        self.get_logger().info("Local Planner: Generating Overtake Path")
+    def create_overtake_trajectory(self, trajectory):
+        self.get_logger().info("Local Planner: Generating Overtake Trajectory")
         for i, global_pose in enumerate(self.global_path.poses):
-            waypoint = PoseStamped()
-            waypoint.header = path.header
-            waypoint.pose = global_pose.pose
+            pose_stamped = PoseStamped()
+            pose_stamped.header = trajectory.header
+            pose_stamped.pose = global_pose.pose
+            pose_stamped.pose.position.x += 1.0  # Simulating lane change
 
-            # Placeholder: Shift path to the side to simulate overtaking
-            waypoint.pose.position.x += 1.0  # Example: move to the right (adjust based on your requirements)
-            waypoint.pose.position.y += 0.0  # Keep the same y-coordinate for simplicity
+            twist_stamped = TwistStamped()
+            twist_stamped.header = trajectory.header
+            twist_stamped.twist.linear.x = 3.0  # Higher speed for overtaking
 
-            path.poses.append(waypoint)
+            trajectory.poses.append(pose_stamped)
+            trajectory.velocities.append(twist_stamped)
 
-    def publish_empty_path(self):
-        empty_path = Path()
-        empty_path.header.stamp = self.get_clock().now().to_msg()
-        empty_path.header.frame_id = "map"
-        self.publisher_path.publish(empty_path)
+    def publish_empty_trajectory(self):
+        empty_trajectory = TrajectoryPoint()
+        empty_trajectory.header.stamp = self.get_clock().now().to_msg()
+        empty_trajectory.header.frame_id = "map"
+        self.publisher_trajectory.publish(empty_trajectory)
+
 
 def main(args=None):
     rclpy.init(args=args)
