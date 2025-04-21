@@ -1,0 +1,31 @@
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Name: Map
+      Class: rviz_default_plugins/Map
+      Topic: /map
+      Enabled: true
+    - Name: RobotModel
+      Class: rviz_default_plugins/RobotModel
+      Enabled: false
+    - Name: TF
+      Class: rviz_default_plugins/TF
+      Frame Timeout: 10
+      Update Interval: 0
+      Enabled: true
+    - Name: Pose
+      Class: rviz_default_plugins/Pose
+      Topic: /odom
+      Enabled: true
+    - Name: Goal
+      Class: rviz_default_plugins/PoseStamped
+      Topic: /goal_pose
+      Enabled: true
+    - Name: Trajectory
+      Class: rviz_default_plugins/Path
+      Topic: /trajectory_point
+      Enabled: true
+  Fixed Frame: map
+  Background Color: [0, 0, 0]
+  Global Options:
+    Fixed Frame: map
