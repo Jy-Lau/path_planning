@@ -1,10 +1,3 @@
-Here is your updated `README.md` tailored for your **Path Planning** package, matching the exact format you provided for the "Local Planning" package:
-
----
-
-### 📄 Updated `README.md` for `path_planning`
-
-```markdown
 # Path Planning
 ROS2 Path Planning package for Autonomous Vehicle Navigation by Team Blaze.
 
@@ -126,11 +119,3 @@ ros2 topic pub /reroute_request std_msgs/msg/String "data: 'emergency_reroute'"
 This project is licensed under the **Apache 2.0 License** – see the [LICENSE](LICENSE) file for details.
 ```
 
----
-
-Let me know if you’d like me to:
-- Save this to a `README.md` file in your repo
-- Add a second section for controller/launch testing
-- Convert it to PDF for documentation or submission
-
-You're now set with a professional, ADM4-ready documentation! 💯
