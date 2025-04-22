@@ -1,10 +1,4 @@
-Here's a clean and well-documented `README.md` for your **`path_planning`** package, tailored for your ROS 2 node implementation and ADM4 validation:
 
----
-
-### 📄 `README.md` (Place inside `src/path_planning/`)
-
-```markdown
 # 🚗 Path Planning Node (ROS 2)
 
 This package implements a ROS 2 node `PathPlanner` that generates trajectories based on current odometry and a predefined goal or emergency reroute conditions.
@@ -133,13 +127,3 @@ path_planning/
 Abhijith Balakrishnan  
 Coburg University of Applied Sciences
 
----
-```
-
----
-
-Would you like me to:
-- Drop this file into your workspace and zip the final folder?
-- Help write a `setup.py` or `package.xml` validator script?
-
-Let me know if this should also be included in your Git repo or as part of submission 🎯
