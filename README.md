@@ -20,115 +20,181 @@ Key features include:
 - 🔄 **Continuous Feedback Loop:** The planner operates at 30 Hz, continuously adjusting the trajectory in response to updated odometry.
 
 
-## Table of Contents
-- [Architecture Diagram](#architecture-diagram)
-- [Nodes](#nodes)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Testing](#testing)
-- [License](#license)
-
-## Architecture Diagram
-```mermaid
-graph LR
-    odom_input["/odom"]
-    reroute_input["/reroute_request"]
-    path_planner["path_planner"]
-    trajectory_output["/trajectory_point"]
-    path_marker["/trajectory_marker"]
-
-    odom_input --> path_planner
-    reroute_input --> path_planner
-
-    path_planner --> trajectory_output
-    path_planner --> path_marker
-```
-
-## Nodes
+## Package: `path_planning`
 
 ### Node: `path_planner`
-This node generates a **goal-directed local trajectory**, responds to emergency reroute commands, and visualizes the path.
 
-#### Topics
+The `PathPlanner` node performs:
 
-| **Topic Name**                 | **Input/Output** | **Type**                        | **Description**                                                  |
-|--------------------------------|------------------|----------------------------------|------------------------------------------------------------------|
-| `/odom`                        | Input            | `nav_msgs/msg/Odometry`          | Robot's current position and orientation.                        |
-| `/reroute_request`            | Input            | `std_msgs/msg/String`            | Emergency reroute trigger.                                       |
-| `/trajectory_point`           | Output           | `custom_msg/msg/TrajectoryPoint` | Publishes the planned trajectory.                                |
-| `/planned_path`               | Output           | `nav_msgs/msg/Path`              | Publishes full path as ROS path message.                         |
-| `/trajectory_marker`          | Output           | `visualization_msgs/msg/Marker`  | Publishes marker line for visualization in RViz.                 |
+- Goal-based trajectory generation
+- Emergency reroute handling
+- Trajectory publishing for control
+- Marker publishing for visualization in RViz
 
-#### Parameters
+---
 
-| **Parameter Name**  | **Type**  | **Default Value** | **Description**                           |
-|---------------------|-----------|-------------------|-------------------------------------------|
-| `arrival_tol`       | `float`   | `0.1`             | Tolerance for considering goal as reached |
-| `speed`             | `float`   | `0.6`             | Linear speed used in trajectory           |
-| `hospital_x/y`      | `float`   | `10.0, -5.0`      | Emergency reroute goal coordinates        |
+## Topics
 
-## Installation
+| Topic                | Type                                 | Role                                  |
+|----------------------|--------------------------------------|---------------------------------------|
+| `/odom`              | `nav_msgs/msg/Odometry`              | Subscribes to current robot pose      |
+| `/goal_pose`         | `geometry_msgs/msg/PoseStamped`      | Subscribes to desired goal pose       |
+| `/trajectory_point`  | `custom_msg/msg/TrajectoryPoint`     | Publishes trajectory points to controller |
+| `/trajectory_marker` | `visualization_msgs/msg/Marker`      | Publishes goal marker in RViz         |
+| `/reroute_request`   | `std_srvs/srv/SetBool`               | Service for emergency reroute toggle  |
 
-1. Clone the repository:
-```bash
-git clone https://git.hs-coburg.de/TEAM_BLAZE/path_planning.git
-```
+---
 
-2. Build the package:
-```bash
-colcon build --packages-select path_planning
-```
+## Algorithm
 
-3. Source the workspace:
-```bash
-source install/setup.bash
-```
+### 1. Waypoint Generation (Linear Interpolation)
+
+- **Objective**: Generate a set of `N` (default 3) intermediate waypoints on the straight line from the current robot position \((c_x, c_y)\) to the goal \((g_x, g_y)\).  
+- **Method**: For each `i` in `1..N`, compute the parameter
+
+  ```text
+  t = i / N
+  x = c_x + t * (g_x - c_x)
+  y = c_y + t * (g_y - c_y)
+  ```
+
+- **Heading**: Compute a constant yaw angle toward the goal:
+
+  ```text
+  yaw = atan2(g_y - c_y, g_x - c_x)
+  ```
+
+- **Quaternion Conversion**: Convert `(roll=0, pitch=0, yaw)` into a quaternion via `quaternion_from_euler` to set the pose orientation.
+
+### 2. Path Smoothing (Moving Average Filter)
+
+- **Objective**: Reduce sudden changes in direction for a smoother trajectory.  
+- **Method**: For each waypoint index `i`, define a window of size `w` (default 2) on either side:
+
+  ```python
+  start = max(0, i - w)
+  end   = min(len(poses), i + w + 1)
+  avg_x = sum(p.pose.position.x for p in poses[start:end]) / (end - start)
+  avg_y = sum(p.pose.position.y for p in poses[start:end]) / (end - start)
+  ```
+
+- **Result**: Replace each original waypoint with the averaged coordinates `(avg_x, avg_y)`, keeping its original quaternion orientation.
+
+### 3. Velocity Assignment and Arrival Handling
+
+- **Speed profile**: Assign a base speed (default 0.4 m/s) to the first waypoint, then decrement by 0.1 m/s per subsequent waypoint.  
+- **Arrival tolerance**: If the robot is within `arrival_tol` (default 0.3 m) of the goal, set all waypoint speeds to zero and deactivate the goal.
+
+---
+
+## Goal Logic
+
+- **Predefined goal**: Set via `/goal_pose` topic or overridden to a fixed hospital location `(3.0, 7.0)` when emergency reroute is enabled.
+- **Arrival**: When within `arrival_tol`, a final zero‑speed trajectory is published.
+
+---
+
+## Emergency Reroute
+
+- **Trigger**: Call the `/reroute_request` service (`std_srvs/SetBool`) with `data: true` or `false`.
+- **Behavior**: If `true`, the goal changes immediately to the hospital coordinates.
+
+---
+
+## Algorithm
+
+The path planner generates a short sequence of waypoints along the straight line from current position to goal, applies smoothing, and assigns velocities as follows:
+
+1. **Linear interpolation**
+   - Define current position \((c_x, c_y)\) and goal \((g_x, g_y)\).  
+   - Choose `num_points` segments (default 3).  
+   - For each index \(i=1\dots num_points\):
+     \[
+       t = i / num\_points
+       \quad
+       x = c_x + t (g_x - c_x)
+       \quad
+       y = c_y + t (g_y - c_y)
+     \]
+   - Results in evenly spaced waypoints along the straight-line.
+
+2. **Heading computation**
+   - Compute constant yaw to face the goal:
+     \[
+       \psi = \operatorname{atan2}(g_y - c_y,\; g_x - c_x)
+     \]
+
+3. **Quaternion conversion**
+   - Convert Euler angles \((0,0,\psi)\) to quaternion \((x,y,z,w)\) via `quaternion_from_euler`.
+   - Ensures proper orientation in ROS coordinate frames.
+
+4. **Smoothing (moving average)**
+   - Apply a windowed average of size `window_size` around each waypoint:
+     \[
+       x'_i = \frac{1}{|W|} \sum_{j\in W} x_j
+       \quad
+       y'_i = \frac{1}{|W|} \sum_{j\in W} y_j
+     \]
+     where \(W = [i - w,\dots,i + w]\) with boundary checks.
+   - Reduces kinks and creates a smoother trajectory.
+
+5. **Velocity assignment**
+   - If distance to goal &lt; `arrival_tol`, set speed = 0.  
+   - Otherwise, start at `speed` (0.4 m/s) and decrement by 0.1 m/s for each subsequent waypoint.
+
+All waypoints and their corresponding velocities are published in a `TrajectoryPoint` message. A visualization marker at the final goal is also published for RViz.
+
+---
+
+## Testing and Coverage
+
+All unit and integration tests are in [`test/`](./test). Coverage reports (via `pytest-cov`) are in `test/coverage_report`.
+
+---
 
 ## Usage
 
-### Launching the Node
-To start the **Path Planning** node and publish the local trajectory:
+### Launch the node
+
 ```bash
 ros2 run path_planning path_planner
 ```
 
-### Sending an Emergency Reroute Trigger
-```bash
-ros2 topic pub /reroute_request std_msgs/msg/String "data: 'emergency_reroute'"
-```
-
-## Implementation Details
-
-The `path_planner` node follows these steps:
-
-1. **Initialize with a fixed goal**
-2. **Subscribe to `/odom` and wait for localization**
-3. **Publish trajectory to the goal**
-4. **If `/reroute_request` = "emergency_reroute" → reroute to hospital**
-5. **Stop trajectory when within `arrival_tol` of goal**
-
-## Testing
-
-### Unit and Integration Tests
+### Publish emergency reroute request
 
 ```bash
-colcon test --packages-select path_planning
+ros2 topic pub /reroute_request std_msgs/String "data: 'emergency_reroute'"
 ```
 
-### Additional Manual Testing
+---
 
-Simulate odometry input:
-```bash
-ros2 topic pub /odom nav_msgs/msg/Odometry "{pose: {pose: {position: {x: 6.0, y: 0.67}}}}"
+
+## Dependencies
+
+- `rclpy`
+- `tf_transformations`
+- `custom_msg` package (for `TrajectoryPoint`)
+- Standard ROS 2 message and service types
+
+---
+
+## Package Structure
+
+```
+path_planning/
+├── launch/
+├── path_planning/
+│   └── path_planner.py
+├── test/
+│   ├── test_path_planner_with_launch.py
+│   └── test_unit_path_planner.py
+├── package.xml
+├── setup.py
+└── README.md
 ```
 
-Trigger reroute:
-```bash
-ros2 topic pub /reroute_request std_msgs/msg/String "data: 'emergency_reroute'"
-```
+## Author
 
-## License
-
-This project is licensed under the **Apache 2.0 License** – see the [LICENSE](LICENSE) file for details.
-```
+Abhijith Balakrishnan\
+Coburg University of Applied Sciences
 
