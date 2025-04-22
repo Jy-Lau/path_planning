@@ -1,129 +1,134 @@
+# Path Planning
+ROS2 Path Planning package for Autonomous Vehicle Navigation by Team Blaze.
 
-# 🚗 Path Planning Node (ROS 2)
+## Main Contributor
+[Abhijith Balakrishnan](https://git.hs-coburg.de/AbhijithB)
 
-This package implements a ROS 2 node `PathPlanner` that generates trajectories based on current odometry and a predefined goal or emergency reroute conditions.
+## Overview
 
----
+This ROS 2 package provides a robust and flexible **path planning** tailored for autonomous ground vehicles. It is responsible for computing and publishing **real-time trajectories** from the vehicle’s current pose to a target goal. The system supports both **standard goal-following behavior** and **emergency rerouting**, ensuring safe and efficient navigation in both normal and critical scenarios.
 
-## 📦 Package: `path_planning`
+The core logic is implemented in the `path_planner` node, which subscribes to current localization data (`/odom`) and outputs a structured `TrajectoryPoint` message that guides the vehicle along a smooth and dynamically computed path. A fixed target goal can be configured internally, while the node also supports dynamic goal reception through the `/goal_pose` topic (optional) or emergency triggers via the `/reroute_request` topic.
 
-### 🧠 Node: `path_planner`
+Key features include:
 
-The `PathPlanner` node performs:
+- ✅ **Goal-Based Planning:** Computes a direct, real-time trajectory to a predefined or dynamically received goal using straight-line interpolation.
+- ⚠️ **Emergency Rerouting:** On receiving a trigger message (e.g., `emergency_reroute`), the system overrides the current path and redirects the vehicle to a designated emergency location such as a hospital.
+- 🛑 **Goal Arrival Logic:** Upon reaching the destination within a configurable tolerance (`arrival_tol`), the node publishes a stop trajectory (0 velocity), ensuring safe halting of the vehicle.
+- 🎯 **Marker-Based Visualization:** Visual feedback via the `/trajectory_marker` topic allows live visualization of planned paths in RViz for debugging and demonstration.
+- ⚙️ **Configurable Parameters:** Vehicle speed, goal tolerance, and emergency reroute coordinates are exposed as tunable parameters.
+- 🔄 **Continuous Feedback Loop:** The planner operates at 30 Hz, continuously adjusting the trajectory in response to updated odometry.
 
-- Goal-based trajectory generation
-- Emergency reroute handling
-- Trajectory publishing for control
-- Marker publishing for visualization in RViz
 
----
+## Table of Contents
+- [Architecture Diagram](#architecture-diagram)
+- [Nodes](#nodes)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Testing](#testing)
+- [License](#license)
 
-## 🚀 Topics
+## Architecture Diagram
+```mermaid
+graph LR
+    odom_input["/odom"]
+    reroute_input["/reroute_request"]
+    path_planner["path_planner"]
+    trajectory_output["/trajectory_point"]
+    path_marker["/trajectory_marker"]
 
-| Topic                  | Type                          | Role                         |
-|------------------------|-------------------------------|------------------------------|
-| `/odom`               | `nav_msgs/msg/Odometry`        | Subscribes to current robot pose |
-| `/trajectory_point`   | `custom_msg/msg/TrajectoryPoint` | Publishes trajectory points to controller |
-| `/reroute_request`    | `std_msgs/msg/String`          | Subscribes to reroute trigger |
-| `/planned_path`       | `nav_msgs/msg/Path`            | Publishes path for visualization |
-| `/trajectory_marker`  | `visualization_msgs/msg/Marker` | Publishes line marker in RViz |
+    odom_input --> path_planner
+    reroute_input --> path_planner
 
----
-
-## 🎯 Goal Logic
-
-The goal is predefined inside the node at:
-
-```python
-x = 7.0687, y = 0.6728
+    path_planner --> trajectory_output
+    path_planner --> path_marker
 ```
 
-Once the robot reaches the goal (within `arrival_tol = 0.1`), a stop trajectory (0 speed) is published.
+## Nodes
 
----
+### Node: `path_planner`
+This node generates a **goal-directed local trajectory**, responds to emergency reroute commands, and visualizes the path.
 
-## 🆘 Emergency Reroute
+#### Topics
 
-If the string `"emergency_reroute"` is published to `/reroute_request`, the node immediately switches trajectory to the emergency goal at:
+| **Topic Name**                 | **Input/Output** | **Type**                        | **Description**                                                  |
+|--------------------------------|------------------|----------------------------------|------------------------------------------------------------------|
+| `/odom`                        | Input            | `nav_msgs/msg/Odometry`          | Robot's current position and orientation.                        |
+| `/reroute_request`            | Input            | `std_msgs/msg/String`            | Emergency reroute trigger.                                       |
+| `/trajectory_point`           | Output           | `custom_msg/msg/TrajectoryPoint` | Publishes the planned trajectory.                                |
+| `/planned_path`               | Output           | `nav_msgs/msg/Path`              | Publishes full path as ROS path message.                         |
+| `/trajectory_marker`          | Output           | `visualization_msgs/msg/Marker`  | Publishes marker line for visualization in RViz.                 |
 
-```python
-x = 10.0, y = -5.0
+#### Parameters
+
+| **Parameter Name**  | **Type**  | **Default Value** | **Description**                           |
+|---------------------|-----------|-------------------|-------------------------------------------|
+| `arrival_tol`       | `float`   | `0.1`             | Tolerance for considering goal as reached |
+| `speed`             | `float`   | `0.6`             | Linear speed used in trajectory           |
+| `hospital_x/y`      | `float`   | `10.0, -5.0`      | Emergency reroute goal coordinates        |
+
+## Installation
+
+1. Clone the repository:
+```bash
+git clone https://git.hs-coburg.de/TEAM_BLAZE/path_planning.git
 ```
 
----
-
-## 🧪 Testing (ADM4)
-
-All unit and integration tests are located in the [`test/`](./test) folder.
-
-| Test Case ID | Description |
-|--------------|-------------|
-| TC01         | Publishes trajectory when odometry is near the goal |
-| TC02         | Publishes emergency reroute trajectory when requested |
-| TC03         | Sends a 0-speed command when the goal is reached |
-| TC00         | Confirms node starts without crash (unit-level) |
-
-See [test/README.md](./test/README.md) for instructions on running tests and collecting coverage.
-
----
-
-## 📊 Coverage Report
-
-Coverage is collected using `pytest-cov`. Reports are located in:
-
-```
-test/coverage_report/html/index.html
-test/coverage_report/coverage.xml
+2. Build the package:
+```bash
+colcon build --packages-select path_planning
 ```
 
----
+3. Source the workspace:
+```bash
+source install/setup.bash
+```
 
-## 🛠 Usage
+## Usage
 
-### Launch the node:
-
+### Launching the Node
+To start the **Path Planning** node and publish the local trajectory:
 ```bash
 ros2 run path_planning path_planner
 ```
 
-### Publish emergency reroute request:
+### Sending an Emergency Reroute Trigger
+```bash
+ros2 topic pub /reroute_request std_msgs/msg/String "data: 'emergency_reroute'"
+```
+
+## Implementation Details
+
+The `path_planner` node follows these steps:
+
+1. **Initialize with a fixed goal**
+2. **Subscribe to `/odom` and wait for localization**
+3. **Publish trajectory to the goal**
+4. **If `/reroute_request` = "emergency_reroute" → reroute to hospital**
+5. **Stop trajectory when within `arrival_tol` of goal**
+
+## Testing
+
+### Unit and Integration Tests
 
 ```bash
-ros2 topic pub /reroute_request std_msgs/String "data: 'emergency_reroute'"
+colcon test --packages-select path_planning
 ```
 
----
+### Additional Manual Testing
 
-## 🧩 Dependencies
-
-- `rclpy`
-- `tf_transformations`
-- `custom_msg` package (for `TrajectoryPoint`)
-- Standard ROS 2 message types
-
----
-
-## 📁 Structure
-
-```
-path_planning/
-├── path_planning/
-│   └── path_planner.py
-├── test/
-│   ├── test_path_planner_with_launch.py
-│   ├── test_unit_path_planner.py
-│   ├── coverage_report/
-│   └── test_protocol.log
-├── launch/
-├── package.xml
-├── setup.py
-└── README.md
+Simulate odometry input:
+```bash
+ros2 topic pub /odom nav_msgs/msg/Odometry "{pose: {pose: {position: {x: 6.0, y: 0.67}}}}"
 ```
 
----
+Trigger reroute:
+```bash
+ros2 topic pub /reroute_request std_msgs/msg/String "data: 'emergency_reroute'"
+```
 
-## 👨‍💻 Author
+## License
 
-Abhijith Balakrishnan  
-Coburg University of Applied Sciences
+This project is licensed under the **Apache 2.0 License** – see the [LICENSE](LICENSE) file for details.
+```
 
