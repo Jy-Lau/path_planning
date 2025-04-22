@@ -37,15 +37,15 @@ class PathPlanner(Node):
         goal.header.stamp = rclpy.time.Time().to_msg()
         goal.header.frame_id = "map"
 
-        goal.pose.position.x = 7.068747198471686
-        goal.pose.position.y = 0.6728632596524502
+        goal.pose.position.x = 0.34
+        goal.pose.position.y = 6.92
         goal.pose.position.z = 0.0
 
         # Convert yaw to quaternion
-        goal.pose.orientation.x = -0.04359836131334305
-        goal.pose.orientation.y = 0.01556308101862669
-        goal.pose.orientation.z = 0.04062362015247345
-        goal.pose.orientation.w = 0.998101532459259
+        goal.pose.orientation.x = 0.0
+        goal.pose.orientation.y = 0.0
+        goal.pose.orientation.z = 0.7071
+        goal.pose.orientation.w = 0.7071
         self.goal_pose = goal
         self.start_pos = None
         self.waypoints = []
@@ -53,7 +53,7 @@ class PathPlanner(Node):
         self.emergency_reroute = False
 
         # Params
-        self.arrival_tol = 0.1
+        self.arrival_tol = 0.35
         self.speed = 0.6
         self.hospital_x = 10.0
         self.hospital_y = -5.0
