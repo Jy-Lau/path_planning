@@ -195,15 +195,23 @@ python3 -m pytest --cov=path_planning.path_planner \
   --cov-report=term-missing path_planning/test/test_path_planner.py
 ```
 
-**View the HTML Coverage Report**
-> Gitea cannot render standalone HTML. To view:
-> - Download the repo or `coverage_html/` folder
-> - Open `index.html` in a local browser
+### View HTML Coverage Report
+> Note: Gitea does not support in-browser rendering of standalone HTML. To view the report:
+> - Clone the repository or download the `coverage_html` folder
+> - Open `index.html` in any local web browser
 
-```
+---
+
+## 🔗 Reference
+
+- Sensors 2018, *Path Smoothing Techniques in Robot Navigation*.
+  DOI: [10.3390/s18093170](https://doi.org/10.3390/s18093170)
+
+---
 
 ## Author
 
-Abhijith Balakrishnan\
+**Abhijith Balakrishnan**  
 Coburg University of Applied Sciences
 
+---
