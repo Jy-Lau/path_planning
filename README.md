@@ -2,13 +2,6 @@
 ROS2 Path Planning package for Autonomous Vehicle Navigation by Team Blaze.
 
 
-![RViz Visualization](/mnt/data/Screenshot%20from%202025-04-23%2002-34-14.png)
-*Trajectory visualization using a red sphere marker in RViz*
-
-![rqt_graph Overview](/mnt/data/Screenshot_from_2025-04-23_02-40-05-removebg-preview.png)
-*ROS 2 graph visualization via rqt_graph*
-
-
 ## Main Contributor
 [Abhijith Balakrishnan](https://git.hs-coburg.de/AbhijithB)
 
@@ -68,12 +61,14 @@ The `PathPlanner` node performs:
 
 
 ![alt text](path_planning/rqt_graph.png)
-*ROS 2 graph visualization via rqt_graph*
+                    *ROS 2 graph visualization via rqt_graph*
+
+
 
 
 
 ![alt text](path_planning/Trajectory_visualization_RViz.png)
-*Trajectory visualization using a red sphere marker in RViz*
+            *Trajectory visualization using a red sphere marker in RViz*
 
 
 ## Algorithm
