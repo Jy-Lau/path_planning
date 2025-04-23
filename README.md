@@ -1,14 +1,20 @@
 # Path Planning
 ROS2 Path Planning package for Autonomous Vehicle Navigation by Team Blaze.
 
+
+![RViz Visualization](/mnt/data/Screenshot%20from%202025-04-23%2002-34-14.png)
+*Trajectory visualization using a red sphere marker in RViz*
+
+![rqt_graph Overview](/mnt/data/Screenshot_from_2025-04-23_02-40-05-removebg-preview.png)
+*ROS 2 graph visualization via rqt_graph*
+
+
 ## Main Contributor
 [Abhijith Balakrishnan](https://git.hs-coburg.de/AbhijithB)
 
-## Overview
+## Component Description
 
-This ROS 2 package provides a robust and flexible **path planning** tailored for autonomous ground vehicles. It is responsible for computing and publishing **real-time trajectories** from the vehicle’s current pose to a target goal. The system supports both **standard goal-following behavior** and **emergency rerouting**, ensuring safe and efficient navigation in both normal and critical scenarios.
-
-The core logic is implemented in the `path_planner` node, which subscribes to current localization data (`/odom`) and outputs a structured `TrajectoryPoint` message that guides the vehicle along a smooth and dynamically computed path. A fixed target goal can be configured internally, while the node also supports dynamic goal reception through the `/goal_pose` topic (optional) or emergency triggers via the `/reroute_request` topic.
+Component PathPlanner is responsible for generating a smooth, straight-line trajectory from the robot's current position to a predefined goal. It subscribes to odometry data (/odom) for localization and receives goal poses (/goal_pose) either from RViz or command-line input. The component outputs a TrajectoryPoint message containing intermediate waypoints and their corresponding velocities on the /trajectory_point topic. Additionally, it publishes a red marker at the goal location on /trajectory_marker for visualization in RViz. It provides a SetBool service on /reroute_request to enable or disable emergency rerouting to a fixed hospital location (0.4, 6.8). The component is currently tested in isolation, without integration with a high-level planner.
 
 Key features include:
 
@@ -19,6 +25,18 @@ Key features include:
 - ⚙️ **Configurable Parameters:** Vehicle speed, goal tolerance, and emergency reroute coordinates are exposed as tunable parameters.
 - 🔄 **Continuous Feedback Loop:** The planner operates at 30 Hz, continuously adjusting the trajectory in response to updated odometry.
 
+---
+
+## 🔓 User Story 2.2
+
+> As a path planning component, I want to generate a trajectory for the ego-vehicle to reach its first stopping position in a straight-forward direction, so that it follows a smooth and collision-free path.
+
+### Acceptance Criteria
+- **2.2.1**: Computes straight-line trajectory to predefined stop point.
+- **2.2.2**: Publishes position (x, y) and velocity to `/trajectory_point`.
+- **2.2.3**: Trajectory can be verified visually in RViz.
+
+---
 
 ## Package: `path_planning`
 
@@ -33,17 +51,30 @@ The `PathPlanner` node performs:
 
 ---
 
-## Topics
+##  Topics and Services
 
-| Topic                | Type                                 | Role                                  |
-|----------------------|--------------------------------------|---------------------------------------|
-| `/odom`              | `nav_msgs/msg/Odometry`              | Subscribes to current robot pose      |
-| `/goal_pose`         | `geometry_msgs/msg/PoseStamped`      | Subscribes to desired goal pose       |
-| `/trajectory_point`  | `custom_msg/msg/TrajectoryPoint`     | Publishes trajectory points to controller |
-| `/trajectory_marker` | `visualization_msgs/msg/Marker`      | Publishes goal marker in RViz         |
-| `/reroute_request`   | `std_srvs/srv/SetBool`               | Service for emergency reroute toggle  |
+| Name                | Type                                | Description                           |
+|---------------------|-------------------------------------|---------------------------------------|
+| `/odom`             | `nav_msgs/msg/Odometry`             | Current robot position                |
+| `/goal_pose`        | `geometry_msgs/msg/PoseStamped`     | Dynamic target pose                   |
+| `/trajectory_point` | `custom_msg/msg/TrajectoryPoint`    | Trajectory sent to controller         |
+| `/trajectory_marker`| `visualization_msgs/msg/Marker`     | RViz marker for goal position         |
+| `/reroute_request`  | `std_srvs/srv/SetBool`              | Enable emergency rerouting            |
 
 ---
+---
+
+## Images
+
+
+![alt text](path_planning/rqt_graph.png)
+*ROS 2 graph visualization via rqt_graph*
+
+
+
+![alt text](path_planning/Trajectory_visualization_RViz.png)
+*Trajectory visualization using a red sphere marker in RViz*
+
 
 ## Algorithm
 
@@ -145,52 +176,76 @@ The path planner generates a short sequence of waypoints along the straight line
 All waypoints and their corresponding velocities are published in a `TrajectoryPoint` message. A visualization marker at the final goal is also published for RViz.
 
 ---
+## Example Goal Command
 
-## Testing and Coverage
-
-All unit and integration tests are in [`test/`](./test). Coverage reports (via `pytest-cov`) are in `test/coverage_report`.
+```bash
+ros2 topic pub /goal_pose geometry_msgs/PoseStamped "{
+  header: {
+    frame_id: 'map'
+  },
+  pose: {
+    position: {x: 7.2, y: 0.6, z: 0.0},
+    orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
+  }
+}" --once
+```
 
 ---
 
-## Usage
+## Installation
 
-### Launch the node
+```bash
+git clone https://git.hs-coburg.de/TEAM_BLAZE/control.git
+cd control
+sudo apt install python3-vcstool
+vcs import --recursive < dependencies.repos
+colcon build
+source install/setup.bash
+```
+
+---
+
+## Launching the Node
 
 ```bash
 ros2 run path_planning path_planner
 ```
 
-### Publish emergency reroute request
+To launch all related components:
 
 ```bash
-ros2 topic pub /reroute_request std_msgs/String "data: 'emergency_reroute'"
+ros2 launch control control.launch.py
 ```
 
 ---
 
+## Testing
 
-## Dependencies
+### Unit Tests
 
-- `rclpy`
-- `tf_transformations`
-- `custom_msg` package (for `TrajectoryPoint`)
-- Standard ROS 2 message and service types
-
----
-
-## Package Structure
-
+Install required tools:
+```bash
+pip3 install pytest pytest-cov
 ```
-path_planning/
-├── launch/
-├── path_planning/
-│   └── path_planner.py
-├── test/
-│   ├── test_path_planner_with_launch.py
-│   └── test_unit_path_planner.py
-├── package.xml
-├── setup.py
-└── README.md
+
+Run tests:
+```bash
+python3 -m pytest path_planning/test/test_path_planner.py
+```
+
+Generate coverage:
+```bash
+python3 -m pytest --cov=path_planning.path_planner \
+  --cov-report=term \
+  --cov-report=html:path_planning/test/coverage_html \
+  --cov-report=term-missing path_planning/test/test_path_planner.py
+```
+
+**View the HTML Coverage Report**
+> Gitea cannot render standalone HTML. To view:
+> - Download the repo or `coverage_html/` folder
+> - Open `index.html` in a local browser
+
 ```
 
 ## Author
