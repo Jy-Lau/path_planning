@@ -69,48 +69,7 @@ The `PathPlanner` node performs:
 
 ![alt text](path_planning/Trajectory_visualization_RViz.png)
             *Trajectory visualization using a red sphere marker in RViz*
-
-
-## Algorithm
-
-### 1. Waypoint Generation (Linear Interpolation)
-
-- **Objective**: Generate a set of `N` (default 3) intermediate waypoints on the straight line from the current robot position \((c_x, c_y)\) to the goal \((g_x, g_y)\).  
-- **Method**: For each `i` in `1..N`, compute the parameter
-
-  ```text
-  t = i / N
-  x = c_x + t * (g_x - c_x)
-  y = c_y + t * (g_y - c_y)
-  ```
-
-- **Heading**: Compute a constant yaw angle toward the goal:
-
-  ```text
-  yaw = atan2(g_y - c_y, g_x - c_x)
-  ```
-
-- **Quaternion Conversion**: Convert `(roll=0, pitch=0, yaw)` into a quaternion via `quaternion_from_euler` to set the pose orientation.
-
-### 2. Path Smoothing (Moving Average Filter)
-
-- **Objective**: Reduce sudden changes in direction for a smoother trajectory.  
-- **Method**: For each waypoint index `i`, define a window of size `w` (default 2) on either side:
-
-  ```python
-  start = max(0, i - w)
-  end   = min(len(poses), i + w + 1)
-  avg_x = sum(p.pose.position.x for p in poses[start:end]) / (end - start)
-  avg_y = sum(p.pose.position.y for p in poses[start:end]) / (end - start)
-  ```
-
-- **Result**: Replace each original waypoint with the averaged coordinates `(avg_x, avg_y)`, keeping its original quaternion orientation.
-
-### 3. Velocity Assignment and Arrival Handling
-
-- **Speed profile**: Assign a base speed (default 0.4 m/s) to the first waypoint, then decrement by 0.1 m/s per subsequent waypoint.  
-- **Arrival tolerance**: If the robot is within `arrival_tol` (default 0.3 m) of the goal, set all waypoint speeds to zero and deactivate the goal.
-
+            
 ---
 
 ## Goal Logic
