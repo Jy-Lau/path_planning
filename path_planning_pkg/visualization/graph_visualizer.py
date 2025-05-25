@@ -18,13 +18,13 @@ NODES = [
 EDGES = [
     (2, 1, 100), (3, 2, 100), (4, 3, 100), (4, 5, 100),
     (5, 6, 100), (6, 7, 100), (7, 8, 100), (8, 9, 100),
-    (9, 10, 100), (10, 11, 100), (11, 12, 100), (12, 11, 100), (13, 12, 100),
+    (9, 10, 100), (10, 11, 100), (12, 11, 100), (13, 12, 100),
     (14, 13, 100), (15, 14, 100), (16, 15, 100), (17, 16, 100),
     (18, 17, 100), (19, 18, 100), (20, 19, 100), (1, 20, 100),
     (21, 4, 100), (22, 21, 100), (23, 22, 100), (24, 23, 100),
     (25, 24, 100), (26, 25, 100), (27, 26, 100), (28, 27, 100),
     (29, 28, 100), (6, 29, 100), (30, 6, 100), (31, 30, 100),
-    (19, 31, 100), (8, 32, 100), (32, 33, 100), (33, 17, 100), (17, 33, 100)
+    (19, 31, 100), (8, 32, 100), (32, 33, 100), (17, 33, 100)
 ]
 
 # Special node roles with colors
@@ -104,7 +104,7 @@ def plot_graph():
     plt.title("Model City Map - Directed Graph with Roles and Shapes")
     plt.axis('off')
     plt.tight_layout()
-    plt.figtext(0.5, 0.01, 'Done by Tarek Abdelmeguid', wrap=True, horizontalalignment='center', fontsize=12, fontstyle='italic')
+    plt.figtext(0.5, 0.01, 'Blaze Team', wrap=True, horizontalalignment='center', fontsize=12, fontstyle='italic')
     plt.savefig("modellstadt_colored_graph_with_labels.png", format="PNG")
     plt.show()
 
