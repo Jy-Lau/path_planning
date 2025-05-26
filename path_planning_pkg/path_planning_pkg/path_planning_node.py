@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 
 ##############################################
-# Version: 1.2
-# Date: 25/05/2025
+# Version: 1.3
+# Date: 26/05/2025
 # Author: Tarek Abdelmeguid 
 #
 # Description:
@@ -48,14 +48,14 @@ import time
 
 # Nodes: (x [m], y [m], node_id)
 NODES = [
-    (0.5, 0.6, 1), (1.5, 0.45, 2), (2.5, 0.45, 3), (3.55, 0.45, 4),
-    (3.55, 1.5, 5), (3.4, 2.25, 6), (3.3, 3.5, 7), (3.4, 4.75, 8),
+    (1.38, 0.4, 1), (1.5, 0.6, 2), (2.26, 0.6, 3), (3.55, 0.6, 4),
+    (3.55, 1.5, 5), (3.4, 2.3, 6), (3.3, 3.5, 7), (3.4, 4.75, 8),
     (3.55, 5.5, 9), (3.55, 6.5, 10), (3.25, 7.5, 11), (2.5, 7.75, 12),
     (1.5, 7.75, 13), (0.5, 7.5, 14), (0.5, 6.5, 15), (0.5, 5.5, 16),
-    (0.5, 4.75, 17), (0.5, 3.5, 18), (0.5, 2.25, 19), (0.5, 1.5, 20),
-    (4.5, 0.45, 21), (5.5, 0.45, 22), (6.5, 0.45, 23), (7.25, 0.45, 24),
-    (7.5, 1.5, 25), (7.25, 2.15, 26), (6.5, 2.15, 27), (5.5, 2.15, 28),
-    (4.5, 2.15, 29), (2.5, 2.15, 30), (1.5, 2.25, 31), (2.5, 4.75, 32),
+    (0.5, 4.75, 17), (0.5, 3.5, 18), (0.52, 1.97, 19), (0.5, 1.5, 20),
+    (4.5, 0.6, 21), (5.5, 0.6, 22), (6.5, 0.6, 23), (7.25, 0.8, 24),
+    (7.5, 1.5, 25), (7.25, 2.3, 26), (6.5, 2.3, 27), (5.5, 2.3, 28),
+    (4.5, 2.3, 29), (2.5, 2.3, 30), (0.65, 2.3, 31), (2.5, 4.75, 32),
     (1.5, 4.75, 33)
 ]
 
@@ -199,6 +199,7 @@ class PathPlanningNode(Node):
         distances.sort()
         first_nearest_node=distances[0][1]
         second_nearest_node=distances[1][1]
+    
         for from_id ,to_id ,cost in  EDGES:
             if (from_id == first_nearest_node and to_id == second_nearest_node) or  (from_id == second_nearest_node and to_id == first_nearest_node):
                 return to_id
@@ -263,6 +264,7 @@ class PathPlanningNode(Node):
         self.last_published_path = path
 
         # Create and publish PathStage message
+        path.pop(0) #remove the first element of the path to start the path from next next node 
         path_msg = PathStage()
         path_msg.header.frame_id = 'map'
         path_msg.header.stamp = self.get_clock().now().to_msg()
