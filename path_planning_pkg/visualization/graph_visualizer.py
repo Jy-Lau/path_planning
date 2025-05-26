@@ -1,17 +1,18 @@
+#!/usr/bin/env python3
 import matplotlib.pyplot as plt
 import networkx as nx
 
 # Nodes: (x [m], y [m], node_id)
 NODES = [
-    (0.5, 0.6, 1), (1.5, 0.45, 2), (2.5, 0.45, 3), (3.55, 0.45, 4),
-    (3.55, 1.5, 5), (3.4, 2.25, 6), (3.3, 3.5, 7), (3.4, 4.75, 8),
+    (1.0, 0.4, 1), (1.5, 0.55, 2), (2.26, 0.6, 3), (3.55, 0.6, 4),
+    (3.55, 1.5, 5), (3.4, 2.3, 6), (3.3, 3.5, 7), (3.4, 4.75, 8),
     (3.55, 5.5, 9), (3.55, 6.5, 10), (3.25, 7.5, 11), (2.5, 7.75, 12),
     (1.5, 7.75, 13), (0.5, 7.5, 14), (0.5, 6.5, 15), (0.5, 5.5, 16),
-    (0.5, 4.75, 17), (0.5, 3.5, 18), (0.5, 2.25, 19), (0.5, 1.5, 20),
-    (4.5, 0.45, 21), (5.5, 0.45, 22), (6.5, 0.45, 23), (7.25, 0.45, 24),
-    (7.5, 1.5, 25), (7.25, 2.15, 26), (6.5, 2.15, 27), (5.5, 2.15, 28),
-    (4.5, 2.15, 29), (2.5, 2.15, 30), (1.5, 2.25, 31), (2.5, 4.75, 32),
-    (1.5, 4.75, 33)
+    (0.5, 4.75, 17), (0.5, 3.5, 18), (0.52, 1.97, 19), (0.5, 1.5, 20),
+    (4.5, 0.6, 21), (5.5, 0.6, 22), (6.5, 0.6, 23), (7.25, 0.8, 24),
+    (7.5, 1.5, 25), (7.25, 2.3, 26), (6.5, 2.3, 27), (5.5, 2.3, 28),
+    (4.5, 2.3, 29), (2.5, 2.3, 30), (0.7, 2.3, 31), (2.5, 4.75, 32),
+    (1.5, 4.75, 33),(1.0,2.4 ,34),(0.5,1.0 ,35)
 ]
 
 # Edges: (from_node, to_node, cost)
@@ -20,20 +21,20 @@ EDGES = [
     (5, 6, 100), (6, 7, 100), (7, 8, 100), (8, 9, 100),
     (9, 10, 100), (10, 11, 100), (12, 11, 100), (13, 12, 100),
     (14, 13, 100), (15, 14, 100), (16, 15, 100), (17, 16, 100),
-    (18, 17, 100), (19, 18, 100), (20, 19, 100), (1, 20, 100),
+    (18, 17, 100), (19, 18, 100), (20, 19, 100), (1, 35, 100),
     (21, 4, 100), (22, 21, 100), (23, 22, 100), (24, 23, 100),
     (25, 24, 100), (26, 25, 100), (27, 26, 100), (28, 27, 100),
-    (29, 28, 100), (6, 29, 100), (30, 6, 100), (31, 30, 100),
-    (19, 31, 100), (8, 32, 100), (32, 33, 100), (17, 33, 100)
+    (29, 28, 100), (6, 29, 100), (6, 30, 100), (34, 31, 100),
+    (19, 31, 100), (8, 32, 100), (32, 33, 100), (17, 33, 100),(34,30,100),(1,35,10),(35,20,10)
 ]
 
 # Special node roles with colors
 SPECIAL_NODES = {
     33: 'yellow',   # school
     11: 'red',      # hospital
-    22: 'green',    # start
-    2: 'blue',      # pickup 1
-    28: 'pink'      # pickup 2
+    28: 'green',    # start
+    22: 'blue',      # pickup 1
+    30: 'pink'      # pickup 2
 }
 
 def plot_graph():
@@ -63,9 +64,9 @@ def plot_graph():
 
     # Draw special nodes with shapes and labels
     shape_styles = {
-        22: ('green', 'o', 'Start'),
-        2:  ('blue', 'o', 'Pickup 1'),
-        28: ('pink', 'o', 'Pickup 2'),
+        28: ('green', 'o', 'Start'),
+        22:  ('blue', 'o', 'Pickup 1'),
+        30: ('pink', 'o', 'Pickup 2'),
         11: ('red', 'o', 'Hospital'),
         33: ('yellow', 'o', 'School')
     }
@@ -92,9 +93,9 @@ def plot_graph():
     # Legend
     from matplotlib.lines import Line2D
     legend_elements = [
-        Line2D([0], [0], marker='o', color='w', label='Start (22)', markerfacecolor='green', markeredgecolor='black', markersize=15),
-        Line2D([0], [0], marker='o', color='w', label='Pickup 1 (2)', markerfacecolor='blue', markeredgecolor='black', markersize=15),
-        Line2D([0], [0], marker='o', color='w', label='Pickup 2 (28)', markerfacecolor='pink', markeredgecolor='black', markersize=15),
+        Line2D([0], [0], marker='o', color='w', label='Start (28)', markerfacecolor='green', markeredgecolor='black', markersize=15),
+        Line2D([0], [0], marker='o', color='w', label='Pickup 1 (22)', markerfacecolor='blue', markeredgecolor='black', markersize=15),
+        Line2D([0], [0], marker='o', color='w', label='Pickup 2 (30)', markerfacecolor='pink', markeredgecolor='black', markersize=15),
         Line2D([0], [0], marker='o', color='w', label='Hospital (11)', markerfacecolor='red', markeredgecolor='black', markersize=15),
         Line2D([0], [0], marker='o', color='w', label='School (33)', markerfacecolor='yellow', markeredgecolor='black', markersize=15),
         Line2D([0], [0], marker='o', color='w', label='Other Nodes', markerfacecolor='lightblue', markeredgecolor='black', markersize=15),
@@ -104,9 +105,10 @@ def plot_graph():
     plt.title("Model City Map - Directed Graph with Roles and Shapes")
     plt.axis('off')
     plt.tight_layout()
-    plt.figtext(0.5, 0.01, 'Blaze Team', wrap=True, horizontalalignment='center', fontsize=12, fontstyle='italic')
+    plt.figtext(0.5, 0.01, 'Done by Tarek Abdelmeguid', wrap=True, horizontalalignment='center', fontsize=12, fontstyle='italic')
     plt.savefig("modellstadt_colored_graph_with_labels.png", format="PNG")
     plt.show()
 
 if __name__ == '__main__':
     plot_graph()
+
