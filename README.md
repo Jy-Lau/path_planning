@@ -168,9 +168,10 @@ During the testing in the Model City , the vehicle paths were dynamically modifi
    - tested in emergency senario
    - movement accuracy of approximately 90%
    <p align="center">
-  <img src="path_planning_pkg/visualization/modellstadt_colored_graph_with_labels_5.png" alt="Vehicle movement in RViz" width="900" height="600">
+  <img src="path_planning_pkg/visualization/modellstadt_colored_graph_with_labels_5.jpeg" alt="Vehicle movement in RViz" width="900" height="600">
   </p>
-                                         s 
+
+                                        
 6. **6st verstion of Graph**
    - tested in model city .
    - tested with control component (stanley).
