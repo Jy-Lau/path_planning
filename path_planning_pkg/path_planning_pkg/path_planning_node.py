@@ -39,6 +39,7 @@
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
+from rclpy.qos import QoSProfile, QoSReliabilityPolicy, QoSDurabilityPolicy
 from nav_msgs.msg import Odometry
 from std_msgs.msg import Bool
 from custom_msg.msg import PathStage
@@ -151,11 +152,19 @@ class PathPlanningNode(Node):
             10
         )
 
+        # Create a custom QoS profile
+        qos_profile = QoSProfile(
+        depth=1,
+        reliability=QoSReliabilityPolicy.RELIABLE,
+        durability=QoSDurabilityPolicy.TRANSIENT_LOCAL
+               )
+
+        # Create the subscription with the QoS profile
         self.subscription_emergency = self.create_subscription(
-            Bool,
-            '/emergency_state',
-            self.emergency_callback,
-            10
+        Bool,
+        '/emergency_state',
+        self.emergency_callback,
+        qos_profile
         )
 
         # Publisher for custom PathStage message
