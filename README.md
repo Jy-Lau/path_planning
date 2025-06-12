@@ -46,19 +46,45 @@ This ROS 2 node implements **path planning** for an autonomous pupil transport v
 ## Architecture diagram
 
 
+
 ```mermaid
-%%{init: {"themeVariables": {"background":"#000000"}} }%%
+%%{init: {"theme": "default"}}%%
 graph LR
-    odom["/odom (Odometry)"]
-    emergency_state["/emergency_state (Bool)"]
-    path_planner["PathPlanningNode"]:::ellipseClass
-    path_stage["/path_stage (PathStage)"]
+    odom["Localization"]:::grayEllipse
+    emergency_state["Decision Core"]:::grayEllipse
+    path_planner["PathPlanningNode"]:::cyanEllipse
+    trajectory_control["Trajectory / Control"]:::grayEllipse
+    vehicle_visualizer["VehicleVisualizer"]:::grayEllipse
 
-    odom --> path_planner
-    emergency_state --> path_planner
-    path_planner --> path_stage
+    odom -- "/odom" --> path_planner
+    emergency_state -- "/emergency_state" --> path_planner
 
-    classDef ellipseClass fill:#00CED1,stroke:#FFFFFF,stroke-width:2px,rx:50,ry:25,font-weight:bold,color:#000000;
+    path_planner -- "/path_stage" --> path_stage_topic(( ))
+    path_stage_topic --> trajectory_control
+    path_stage_topic --> vehicle_visualizer
+
+    %% Ellipse shape class
+    classDef ellipseClass rx:50, ry:25, stroke:#FFFFFF, stroke-width:2px, font-weight:bold;
+
+    %% Cyan for path planner
+    classDef cyanEllipse fill:#00CED1, color:#000000;
+
+    %% Gray for others
+    classDef grayEllipse fill:#D3D3D3, color:#000000;
+
+    %% Apply ellipse shape to each node
+    class odom ellipseClass;
+    class emergency_state ellipseClass;
+    class path_planner ellipseClass;
+    class trajectory_control ellipseClass;
+    class vehicle_visualizer ellipseClass;
+
+
+
+
+
+
+```
 
 
 ```
