@@ -44,6 +44,9 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import Bool
 from custom_msg.msg import PathStage
 import math
+import os 
+import yaml
+from ament_index_python.packages import get_package_share_directory
 import heapq
 import time
 # Nodes: (x [m], y [m], node_id)
@@ -60,30 +63,19 @@ NODES = [
     (0.5,4.1,43),(0.5,4.7,44),(0.5,5.3,45),(0.5,5.9,46),(1.0,7.03,47),(3.2,7,48),(5.3,0.48,49)
 ]
 
-# Edges: (from_node, to_node, cost)
-EDGES = [
-    (2, 1, 100), (3, 2, 100), (4, 3, 100), (4, 5, 100),
-    (5, 6, 100), (6, 7, 100), (7, 9, 100),
-    (9, 10, 100), (10, 48, 100), (12, 11, 100), (13, 12, 100),
-    (14, 13, 100), (15, 47, 100), (16, 43, 100), (17, 16, 100),
-    (18, 40, 100), (39, 18, 100), (20, 19, 100), (1, 20, 100),
-    (21, 4, 100), (22, 49, 100), (23, 22, 100), (24, 37, 100),
-    (25, 24, 100), (26, 36, 100), (27, 26, 100), (28, 27, 100),
-    (29, 28, 100), (41,50,100),(8,7,100),
-    (16, 42, 100), (36, 25, 100), (37, 23, 100), (21, 38, 10)
-    ,(38,3,10),(19,39,100),(40,17,10),(33,41,10),(42,33,10),
-    (43,44,100),(44,45,100),(45,46,100),(46,15,100),(47,14,100),
-    (48,11,100),(49,21,100),(50,51,100),(51,52,100),(52,7,100),(8,29,100),(7,8,100)
-]
 
-# Special node IDs
-SPECIAL_NODES = {
-    'start': 28,
-    'pickup1': 22,
-    'pickup2': 3,
-    'school': 41,
-    'hospital': 11,
-}
+graph_file = os.path.join(
+    get_package_share_directory('path_planning_pkg'),  # replace with actual name
+    'config',
+    'model_city_graph.yaml'
+)
+
+with open(graph_file, 'r') as f:
+    graph_data = yaml.safe_load(f)
+
+NODES = graph_data['nodes']
+EDGES = graph_data['edges']
+SPECIAL_NODES = graph_data['special_nodes']
 
 def heuristic(node_a, node_b):
     x1, y1, _ = node_a
@@ -238,6 +230,11 @@ class PathPlanningNode(Node):
             return
          #used to check the emergency stage
         start_node = self.find_next_node(self.current_position)
+        if start_node == 0:
+                self.get_logger().warn("Could not find a valid start node near current position!")
+                self.current_goal_index -=1
+
+                return
         if self.emergency_state:
             # Emergency activated: reset current_goal_index, force hospital path
             goal_id = SPECIAL_NODES['hospital']

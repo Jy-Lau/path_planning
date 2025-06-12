@@ -1,4 +1,7 @@
 from setuptools import setup, find_packages
+import os
+from glob import glob
+
 
 package_name = 'path_planning_pkg'
 
@@ -10,6 +13,8 @@ setup(
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
+         #  Add YAML files from config folder
+        (os.path.join('share', package_name, 'config'), glob('config/*.yaml'))
     ],
     install_requires=['setuptools'],
     zip_safe=True,
