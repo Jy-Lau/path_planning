@@ -1,41 +1,6 @@
 #!/usr/bin/env python3
 
-##############################################
-# Version: 1.3
-# Date: 26/05/2025
-# Author: Tarek Abdelmeguid 
-#
-# Description:
-#   This ROS2 node performs path planning for an autonomous vehicle
-#   navigating a simplified city modeled as a graph of nodes and edges.
-#
-#   The vehicle follows a sequence of goals: picking up passengers at
-#   designated pickup points and then proceeding to the school.
-#
-#   The node subscribes to:
-#     - /odom topic to get the vehicle's current position.
-#     - /emergency_state topic to monitor emergency conditions.
-#
-#   Behavior:
-#     - Wait until emergency_state is False before starting the first goal.
-#     - Under normal conditions, the vehicle sequentially visits 
-#       pickup1, pickup2, and finally the school.
-#     - When an emergency state is detected (True), the vehicle
-#       immediately reroutes to the hospital location, overriding 
-#       the normal path.
-#     - When the emergency clears (False), the vehicle resumes the
-#       original route from its current position and current goal.
-#
-#   Path planning is done using the A* algorithm to find the optimal
-#   path on the city graph between the current location and the active goal.
-#
-#   The planned path is published on the '/path_stage' topic as a
-#   custom PathStage message containing:
-#     - header (std_msgs/Header)
-#     - poses (geometry_msgs/PoseStamped[])
-#     - is_final_stage (bool)
-#
-##############################################
+
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
@@ -49,6 +14,7 @@ import yaml
 from ament_index_python.packages import get_package_share_directory
 import heapq
 import time
+
 
 
 graph_file = os.path.join(

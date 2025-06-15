@@ -1,0 +1,12 @@
+************* Module path_planning_pkg.path_planning_node
+/home/tarek/path_planning/src/path_planning_pkg/path_planning_pkg/path_planning_node.py:38:0: R0914: Too many local variables (17/15) (too-many-locals)
+/home/tarek/path_planning/src/path_planning_pkg/path_planning_pkg/path_planning_node.py:93:0: R0902: Too many instance attributes (10/7) (too-many-instance-attributes)
+/home/tarek/path_planning/src/path_planning_pkg/path_planning_pkg/path_planning_node.py:162:4: R0201: Method could be a function (no-self-use)
+/home/tarek/path_planning/src/path_planning_pkg/path_planning_pkg/path_planning_node.py:226:12: E0237: Assigning to attribute 'pose' not defined in class slots (assigning-non-slot)
+/home/tarek/path_planning/src/path_planning_pkg/path_planning_pkg/path_planning_node.py:227:12: E0237: Assigning to attribute 'stage' not defined in class slots (assigning-non-slot)
+/home/tarek/path_planning/src/path_planning_pkg/path_planning_pkg/path_planning_node.py:234:0: C0116: Missing function or method docstring (missing-function-docstring)
+/home/tarek/path_planning/src/path_planning_pkg/path_planning_pkg/path_planning_node.py:10:0: C0412: Imports from package rclpy are not grouped (ungrouped-imports)
+
+--------------------------------------------------------------------
+Your code has been rated at 9.03/10 (previous run: 8.83/10, +0.20)
+

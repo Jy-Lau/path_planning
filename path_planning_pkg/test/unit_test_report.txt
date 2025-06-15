@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-8.4.0, pluggy-1.6.0
+rootdir: /home/tarek/path_planning/src/path_planning_pkg
+plugins: ament-xmllint-0.12.12, ament-flake8-0.12.12, ament-pep257-0.12.12, launch-testing-ros-0.19.9, ament-lint-0.12.12, ament-copyright-0.12.12, launch-testing-1.0.8, cov-6.2.1, colcon-core-0.19.0
+collected 12 items
+
+test_path_planner.py ............                                        [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.10.12-final-0 _______________
+
+Name                                                                                                                       Stmts   Miss  Cover
+----------------------------------------------------------------------------------------------------------------------------------------------
+/home/tarek/path_planning/install/path_planning_pkg/lib/python3.10/site-packages/path_planning_pkg/__init__.py                 0      0   100%
+/home/tarek/path_planning/install/path_planning_pkg/lib/python3.10/site-packages/path_planning_pkg/path_planning_node.py     160     17    89%
+----------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                                                        160     17    89%
+============================== 8 passed in 0.48s ==============================
