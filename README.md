@@ -1,18 +1,20 @@
 ## 📚 Table of Contents
 
-- [ Main Contributor](#-main-contributor)
-- [ Path Planning Overview](#-path-planning-overview)
-- [ Architecture Diagram](#️-architecture-diagram)
-- [ Algorithm](#-algorithm)
-- [ User Story 1](#-user-story-1)
-- [ Topics and Services](#️-topics-and-services)
-- [ Demo Video](#-demo-video)
-- [ Testing Phase: Journey of Changing Waypoints](#-testing-phase-journey-of-changing-waypoints)
-- [ Custom Message](#-custom-message)
-- [ Installation](#️-installation)
-- [ Launching the Node](#-launching-the-node)
+- [ Main Contributor](main-contributor)
+- [ Path Planning Overview](path-planning-overview)
+- [ Architecture Diagram](architecture-diagram)
+- [ Algorithm](algorithm)
+- [ User Story 1](user-story-1)
+- [ Topics and Services](topics-and-services)
+- [ Demo Video](demo-video)
+- [ Testing Phase: Journey of Changing Waypoints](testing-phase-journey-of-changing-waypoints)
+- [ Custom Message](custom-message)
+- [ Installation](installation)
+- [ Launching the Node](launching-the-node)
+- [ Testing](testing)
 
-## 👨 Main Contributor
+
+##  Main Contributor
 
 **[Tarek Abdelmeguid](https://git.hs-coburg.de/Tarek_Abdelmeguid)**  
 Coburg University of Applied Sciences  
@@ -97,29 +99,29 @@ Uses the **A\*** search algorithm to find the shortest path between nodes based 
       
                                                 Final Graph of Nodes with Target Goals 
 
-##  **User Story 1**
+##  **User Story 1.1**
 
 > **As a Path Planning component, I want to generate routes based on the vehicle’s state—normal or emergency—so the ego-vehicle can follow a smooth path or safely reroute to the hospital when needed.**
 
 
 ### Acceptance Criteria
-- **1.1**-The Path Planning component shall define a directed graph with (x, y) nodes and weighted edges, covering all driving scenarios in the model city.
+- **1.1.1**-The Path Planning component shall define a directed graph with (x, y) nodes and weighted edges, covering all driving scenarios in the model city.
 
-- **1.2**-The Path Planning component shall subscribe to the /odom topic to receive the vehicle’s position and orientation.
+- **1.1.2**-The Path Planning component shall subscribe to the /odom topic to receive the vehicle’s position and orientation.
   
-- **1.3**-The Path Planning component shall subscribe to the /emergency_state topic to determine whether the vehicle is in normal or emergency mode.
+- **1.1.3**-The Path Planning component shall subscribe to the /emergency_state topic to determine whether the vehicle is in normal or emergency mode.
 
-- **1.4** -If /emergency_state is true, the component shall immediately plan a path from the current location to the hospital.
+- **1.1.4** -If /emergency_state is true, the component shall immediately plan a path from the current location to the hospital.
 
-- **1.5**-If /emergency_state is false, the Path Planning component shall plan to the next goal at each step — first pickup, then second pickup, then school — advancing on each false condition.
+- **1.1.5**-If /emergency_state is false, the Path Planning component shall plan to the next goal at each step — first pickup, then second pickup, then school — advancing on each false condition.
   
-- **1.6**-The Path Planning component shall use the A* algorithm to compute the optimal path between nodes.
+- **1.1.6**-The Path Planning component shall use the A* algorithm to compute the optimal path between nodes.
 
-- **1.7**-The component shall publish the planned path as a list of PathStage messages to the /path_stage topic, Each PathStage shall include:
+- **1.1.7**-The component shall publish the planned path as a list of PathStage messages to the /path_stage topic, Each PathStage shall include:
 Position (x, y) ,
 is_final_stage (if True : final , false>waiting)
 
-- **1.8**-The coordinates for the required goals in the model city are as follows:
+- **1.1.8**-The coordinates for the required goals in the model city are as follows:
 Start & School Goal: (2.33, 5.31)
 Hospital Goal: (4.00, 7.52)
 Pickup 1 Goal: (5.80, 0.48)
@@ -144,11 +146,14 @@ Pickup 2 Goal: (3.68, 1.03)
 
 
 ## Demo Video
-[ Watch the Path Planning Demo Video](https://drive.google.com/file/d/1AvINuhRXgeymQ6ViWZdlFxaa2AMpYwfO/preview)
+[ Watch the Path Planning Demo Video(1)](https://drive.google.com/file/d/1AvINuhRXgeymQ6ViWZdlFxaa2AMpYwfO/preview)
+[ Watch the Path Planning Demo Video(2) (Normal)](https://drive.google.com/file/d/1oCZOffvXLgmlehtXy7mJoyuOES08i3VU/view?usp=sharing)
+[ Watch the Path Planning Demo Video(3) (emergency)](https://drive.google.com/file/d/1OqVuAvz1dz7ZVBV9gE2zk1mhMZa5zc3S/view?usp=sharing)
+
 
 
 ---
-## 🧪 Testing Phase: Journey of Changing Waypoints
+##  Testing Phase: Journey of Changing Waypoints
 
 During the testing in the Model City , the vehicle paths were dynamically modified to evaluate the system's ability to adapt in real time. The journey involved **6 sequential waypoint changes**, reflecting real-world scenarios like normal and emergency rerouting.
 
