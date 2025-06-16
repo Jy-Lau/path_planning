@@ -1,29 +1,29 @@
 ## 📚 Table of Contents
 
-- [👨‍💻 Main Contributor](#-main-contributor)
-- [🚗 Path Planning Overview](#-path-planning-overview)
-- [🗺️ Architecture Diagram](#️-architecture-diagram)
-- [🧠 Algorithm](#-algorithm)
-- [🔓 User Story 1](#-user-story-1)
-- [🛰️ Topics and Services](#️-topics-and-services)
-- [🎥 Demo Video](#-demo-video)
-- [🧪 Testing Phase: Journey of Changing Waypoints](#-testing-phase-journey-of-changing-waypoints)
-- [📦 Custom Message](#-custom-message)
-- [⚙️ Installation](#️-installation)
-- [🚀 Launching the Node](#-launching-the-node)
+- [ Main Contributor](#-main-contributor)
+- [ Path Planning Overview](#-path-planning-overview)
+- [ Architecture Diagram](#️-architecture-diagram)
+- [ Algorithm](#-algorithm)
+- [ User Story 1](#-user-story-1)
+- [ Topics and Services](#️-topics-and-services)
+- [ Demo Video](#-demo-video)
+- [ Testing Phase: Journey of Changing Waypoints](#-testing-phase-journey-of-changing-waypoints)
+- [ Custom Message](#-custom-message)
+- [ Installation](#️-installation)
+- [ Launching the Node](#-launching-the-node)
 
-## 👨‍💻 Main Contributor
+## 👨 Main Contributor
 
 **[Tarek Abdelmeguid](https://git.hs-coburg.de/Tarek_Abdelmeguid)**  
 Coburg University of Applied Sciences  
 Master’s Student in Autonomous Driving
 
 
-## 🚗 Path Planning Overview
+##  Path Planning Overview
 
 This ROS 2 node implements **path planning** for an autonomous pupil transport vehicle navigating a simplified city represented as a graph. It uses the A* algorithm to generate an optimal route through key mission points, while also handling emergency rerouting logic.
 
-### 📌 Features
+###  Features
 
 - Subscribes to:
   - `/odom` – Receives vehicle's current position
@@ -84,11 +84,11 @@ graph LR
 
 
 
-```
 
 
+
 ```
-### 🧠 Algorithm
+###  Algorithm
 
 Uses the **A\*** search algorithm to find the shortest path between nodes based on a predefined city graph with nodes and directed edges.
  <p align="center">
@@ -97,7 +97,7 @@ Uses the **A\*** search algorithm to find the shortest path between nodes based 
       
                                                   Final Graph of Nodes with Target Goals 
 
-## 🔓 **User Story 1**
+##  **User Story 1**
 
 > **As a Path Planning component, I want to generate routes based on the vehicle’s state—normal or emergency—so the ego-vehicle can follow a smooth path or safely reroute to the hospital when needed.**
 
@@ -119,6 +119,12 @@ Uses the **A\*** search algorithm to find the shortest path between nodes based 
 Position (x, y) ,
 is_final_stage (if True : final , false>waiting)
 
+- **1.8**-The coordinates for the required goals in the model city are as follows:
+Start & School Goal: (2.33, 5.31)
+Hospital Goal: (4.00, 7.52)
+Pickup 1 Goal: (5.80, 0.48)
+Pickup 2 Goal: (3.68, 1.03)
+
 ---
 
 
@@ -138,7 +144,7 @@ is_final_stage (if True : final , false>waiting)
 
 
 ## Demo Video
-[▶️ Watch the Path Planning Demo Video](https://drive.google.com/file/d/1AvINuhRXgeymQ6ViWZdlFxaa2AMpYwfO/preview)
+[ Watch the Path Planning Demo Video](https://drive.google.com/file/d/1AvINuhRXgeymQ6ViWZdlFxaa2AMpYwfO/preview)
 
 
 ---
@@ -211,7 +217,7 @@ During the testing in the Model City , the vehicle paths were dynamically modifi
 
 
 ---
-### 📦 Custom Message
+###  Custom Message
 
 We created a custom message type `PathStage.msg` instead of using the default `nav_msgs/Path` because we needed to:
 
@@ -245,5 +251,11 @@ source install/setup.bash
 ```bash
 ros2 run path_planning_pkg path_planning_node
 ```
+## testing
 
+```bash
+
+pytest -v test_path_planner.py
+
+```
 ---
