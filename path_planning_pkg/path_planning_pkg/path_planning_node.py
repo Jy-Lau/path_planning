@@ -5,9 +5,9 @@ import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
 from rclpy.qos import QoSProfile, QoSReliabilityPolicy, QoSDurabilityPolicy
-from nav_msgs.msg import Odometry
+from nav_msgs.msg import Odometry , Path
 from std_msgs.msg import Bool
-from custom_msg.msg import PathStage
+#from custom_msg.msg import PathStage
 import math
 import os 
 import yaml
@@ -113,7 +113,7 @@ class PathPlanningNode(Node):
         )
 
         # Publisher for custom PathStage message
-        self.publisher_path_stage = self.create_publisher(PathStage, '/path_stage', 10)
+        self.publisher_path_stage = self.create_publisher(Path, '/path_stage', 10)
 
         self.current_position = None
         self.emergency_state = True  # Start assuming emergency True to wait until False
@@ -205,12 +205,11 @@ class PathPlanningNode(Node):
                 self.get_logger().info("Sorry, But no more goals to advance to .")
                 return
         
-        stage_status=None
+        """ stage_status=None
         if goal_id==SPECIAL_NODES['school'] or goal_id==SPECIAL_NODES['hospital']:
             stage_status='Final'
         else:
-            stage_status='Waiting'
-
+            stage_status='Waiting""" 
                 
 
         path = a_star_search(start_node, goal_id)
@@ -226,15 +225,15 @@ class PathPlanningNode(Node):
 
         # Create and publish PathStage message
         path.pop(0) #remove the first element of the path to start the path from next next node 
-        path_msg = PathStage()
+        path_msg = Path()
         path_msg.header.frame_id = 'map'
         path_msg.header.stamp = self.get_clock().now().to_msg()
         path_msg.poses = [node_to_pose(nid) for nid in path]
         # Mark final stage if emergency or goal is school
-        path_msg.is_final_stage = (goal_id == SPECIAL_NODES['hospital']) or (goal_id == SPECIAL_NODES['school']) #publish true or false based on the stage final or waiting
+        #path_msg.is_final_stage = (goal_id == SPECIAL_NODES['hospital']) or (goal_id == SPECIAL_NODES['school']) #publish true or false based on the stage final or waiting
         self.publisher_path_stage.publish(path_msg)
         self.get_logger().info(f"Next goal :  {self.goal_name(goal_id)}")
-        self.get_logger().info(f"stage: {stage_status}")
+        #self.get_logger().info(f"stage: {stage_status}")
         self.get_logger().info(f"Path: {' -> '.join(str(n) for n in path)}")
     
 
